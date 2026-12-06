@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI VINU · 모눈이동 앱 웹 시뮬레이터 (PUSH &amp; RUN)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Decorative Bleeding Geometric Shapes (DESIGN.md) -->
+  <div class="bg-decor" aria-hidden="true">
+    <div class="decor-circle decor-magenta"></div>
+    <div class="decor-circle decor-lime"></div>
+    <div class="decor-circle decor-sky"></div>
+    <svg class="decor-ribbon" viewBox="0 0 1440 220" fill="none" preserveAspectRatio="none">
+      <path d="M-40 160 C 260 20, 520 220, 860 90 C 1140 -10, 1320 140, 1480 60" stroke="#D4F33A" stroke-width="28" stroke-linecap="round" opacity="0.45"/>
+    </svg>
+  </div>
+
+  <!-- Top Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <span></span><span></span><span></span>
+          <span></span><span></span><span></span>
+          <span></span><span></span><span></span>
+        </div>
+        <div class="brand-text">
+          <span class="brand-badge">PUSH &amp; RUN</span>
+          <h1>AI VINU 모눈이동 앱</h1>
+        </div>
+      </div>
+
+      <nav class="header-nav">
+        <a href="#simulator" class="nav-pill active">시뮬레이터</a>
+        <a href="#guide" class="nav-pill">사용 방법</a>
+        <a href="#firmware" class="nav-pill">펌웨어 안내</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Intro Banner -->
+    <section class="hero-section">
+      <div class="container hero-card">
+        <div class="hero-content">
+          <div class="hero-tags">
+            <span class="pill pill-magenta">모눈이동 앱 체험</span>
+            <span class="pill pill-lime">총 22개 미션 수록</span>
+            <span class="pill pill-sky">네모 · 라인 격자 지원</span>
+          </div>
+          <h2>클릭으로 경로를 만들고,<br />블록을 밀어 미션을 완수하세요!</h2>
+          <p class="hero-desc">
+            실제 <strong>AI VINU</strong> 교구의 모눈이동 앱을 웹에서 그대로 체험할 수 있습니다.
+            <strong>자유 이동 / 닫힘 이동</strong>과 <strong>네모 격자 / 라인 격자</strong>를 조합해 로봇 카를 조종해 보세요.
+          </p>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-chip">
+            <span class="stat-num" id="clearedCount">0</span>
+            <span class="stat-label">완료한 미션</span>
+          </div>
+          <div class="stat-chip stat-chip-mint">
+            <span class="stat-num">22</span>
+            <span class="stat-label">전체 미션</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Simulator Section -->
+    <section id="simulator" class="simulator-section">
+      <div class="container">
+        <!-- Mission Selector Bar -->
+        <div class="mission-panel">
+          <div class="mission-tabs" role="tablist">
+            <button class="tab-btn active" data-category="line" role="tab" aria-selected="true">
+              라인 격자 미션 (1~16)
+            </button>
+            <button class="tab-btn" data-category="square" role="tab" aria-selected="false">
+              네모 격자 미션 (1~6)
+            </button>
+            <button class="tab-btn" data-category="free" role="tab" aria-selected="false">
+              자유 탐험 모드
+            </button>
+          </div>
+
+          <div class="mission-pills" id="missionPills"></div>
+
+          <!-- Active Mission Objective -->
+          <div class="mission-objective" id="missionObjective">
+            <div class="objective-badge" id="objectiveTitle">LINE MISSION 1</div>
+            <div class="objective-body" id="objectiveGoal"></div>
+            <div class="objective-actions">
+              <button class="btn-pill btn-sky" id="btnResetMission" title="현재 미션 처음부터 다시하기">
+                ↺ 미션 초기화
+              </button>
+              <button class="btn-pill btn-lime" id="btnShowHint">
+                💡 힌트 보기
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2-Column Simulator Workspace -->
+        <div class="workspace-grid">
+          <!-- Left: 4x6 Physical Board -->
+          <div class="board-stage">
+            <div class="stage-header">
+              <div>
+                <span class="stage-tag" id="boardModeLabel">라인 격자 보드판</span>
+                <h3>비누 카 활동 보드 (4 × 6)</h3>
+              </div>
+              <div class="speed-control">
+                <label for="speedSelect">속도</label>
+                <select id="speedSelect">
+                  <option value="520">보통</option>
+                  <option value="280">빠름</option>
+                  <option value="800">천천히</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="board-frame" id="boardFrame">
+              <!-- 4x6 Board rendered by JS -->
+              <div class="board-grid" id="boardGrid"></div>
+              <!-- Overlay SVG for paths & line-grid lines -->
+              <svg class="board-overlay" id="boardOverlay" viewBox="0 0 400 600" preserveAspectRatio="none"></svg>
+              <!-- Dynamic Entities Layer (Targets, Blocks, VINU Car) -->
+              <div class="board-entities" id="boardEntities"></div>
+            </div>
+
+            <div class="board-legend">
+              <span><i class="legend-dot legend-start"></i> 시작 (1,1)</span>
+              <span><i class="legend-dot legend-block"></i> 이동 블록</span>
+              <span><i class="legend-dot legend-target"></i> 목표 위치</span>
+              <span><i class="legend-dot legend-path"></i> 주행 경로</span>
+            </div>
+          </div>
+
+          <!-- Right: AI VINU Pad Controller -->
+          <div class="pad-stage">
+            <div class="vinu-pad">
+              <!-- Pad Top Bar: Mode & Actions -->
+              <div class="pad-topbar">
+                <div class="pad-brand-mini">AI <span>VINU</span></div>
+                <div class="pad-controls-row">
+                  <!-- Move Mode Toggle (Free vs Closed) -->
+                  <div class="toggle-group" aria-label="이동 규칙 선택">
+                    <button class="pad-icon-btn active" id="btnModeFree" title="자유 이동: 클릭한 대로 자유롭게 이동">
+                      <span class="icon-box">🟢</span>
+                      <span class="btn-caption">자유 이동</span>
+                    </button>
+                    <button class="pad-icon-btn" id="btnModeClosed" title="닫힘 이동: 지나온 길을 다시 되돌아갈 수 없음">
+                      <span class="icon-box">🔴</span>
+                      <span class="btn-caption">닫힘 이동</span>
+                    </button>
+                  </div>
+
+                  <!-- Action Buttons -->
+                  <div class="action-group">
+                    <button class="pad-action-btn btn-undo" id="btnUndo" title="마지막 클릭 취소">
+                      ↩<span>취소</span>
+                    </button>
+                    <button class="pad-action-btn btn-clear" id="btnClear" title="클릭한 경로 전체 삭제">
+                      🗑<span>삭제</span>
+                    </button>
+                    <button class="pad-action-btn btn-run" id="btnRun" title="완성한 경로대로 이동 실행">
+                      ▶<span>실행</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pad Body: Left Sidebar + Right 4x6 Node Matrix -->
+              <div class="pad-body">
+                <div class="pad-sidebar">
+                  <!-- Grid Type Toggle (Square vs Line) -->
+                  <div class="grid-type-group">
+                    <button class="grid-type-btn" id="btnGridSquare" title="네모 격자 이동">
+                      <span class="mini-grid-icon square-icon"></span>
+                      <span>네모 격자</span>
+                    </button>
+                    <button class="grid-type-btn active" id="btnGridLine" title="라인 격자 이동">
+                      <span class="mini-grid-icon line-icon"></span>
+                      <span>라인 격자</span>
+                    </button>
+                  </div>
+
+                  <!-- Digital Counters -->
+                  <div class="digital-counters">
+                    <div class="counter-box">
+                      <span class="counter-label">Click</span>
+                      <div class="counter-lcd" id="clickCounter">00</div>
+                    </div>
+                    <div class="counter-box">
+                      <span class="counter-label">Total</span>
+                      <div class="counter-lcd" id="totalCounter">01</div>
+                    </div>
+                  </div>
+
+                  <!-- Routing Preference -->
+                  <div class="route-order-box">
+                    <span class="counter-label">꺾임 순서</span>
+                    <button class="route-toggle-btn" id="btnRouteOrder" title="대각선 클릭 시 먼저 이동할 방향">
+                      세로 → 가로
+                    </button>
+                  </div>
+                </div>
+
+                <!-- 4x6 Map Selection Window -->
+                <div class="pad-matrix-wrap">
+                  <div class="pad-matrix-inner">
+                    <div class="row-labels" aria-hidden="true">
+                      <span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span>
+                    </div>
+                    <div class="matrix-area">
+                      <svg class="matrix-lines" id="matrixLines" viewBox="0 0 320 480"></svg>
+                      <div class="matrix-nodes" id="matrixNodes"></div>
+                    </div>
+                  </div>
+                  <div class="col-labels" aria-hidden="true">
+                    <span>1</span><span>2</span><span>3</span><span>4</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Status Toast inside Pad -->
+              <div class="pad-status-bar" id="padStatusBar">
+                맵 이동 선택 창에서 이동할 좌표를 순서대로 클릭하세요!
+              </div>
+            </div>
+
+            <!-- Hint Drawer -->
+            <div class="hint-banner hidden" id="hintBanner">
+              <div class="hint-header">
+                <strong>💡 미션 힌트</strong>
+                <button class="hint-close" id="btnCloseHint">✕</button>
+              </div>
+              <p id="hintText"></p>
+              <button class="btn-pill btn-magenta" id="btnApplyHint">힌트 경로 자동 입력하기</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Guide Section (DESIGN.md 4-Column Icon Grid) -->
+    <section id="guide" class="guide-section">
+      <div class="container">
+        <div class="section-head">
+          <span class="pill pill-sky">HOW TO PLAY</span>
+          <h2>모눈이동 앱 사용방법</h2>
+          <p>교재의 핵심 규칙 4가지를 확인하고 시뮬레이터에서 바로 테스트해 보세요.</p>
+        </div>
+
+        <div class="guide-grid">
+          <article class="guide-card card-lime">
+            <div class="guide-icon">🟢</div>
+            <h3>자유 이동</h3>
+            <p>클릭한 대로 비누가 자유롭게 이동할 수 있어요. 이미 지나온 길도 다시 통과할 수 있습니다.</p>
+          </article>
+          <article class="guide-card card-magenta">
+            <div class="guide-icon">🔴</div>
+            <h3>닫힘 이동</h3>
+            <p>지나온 길을 다시 되돌아갈 수 없어요. 중복되지 않는 효율적인 경로를 설계해 보세요.</p>
+          </article>
+          <article class="guide-card card-sky">
+            <div class="guide-icon">⬜</div>
+            <h3>네모 격자 이동</h3>
+            <p>네모 격자 보드판의 칸(셀)을 따라 이동하며, 블록을 밀어 지정된 도형 칸으로 옮깁니다.</p>
+          </article>
+          <article class="guide-card card-mint">
+            <div class="guide-icon">➕</div>
+            <h3>라인 격자 이동</h3>
+            <p>라인 격자 보드판의 검은 선 교차점을 따라 이동하며 블록을 목표 지점까지 밀어냅니다.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Firmware & Hardware Info Section (DESIGN.md Split Layout) -->
+    <section id="firmware" class="firmware-section">
+      <div class="container firmware-card">
+        <div class="firmware-text">
+          <span class="pill pill-magenta">HARDWARE &amp; FIRMWARE</span>
+          <h2>비누 패드와 비누 카 합체 안내</h2>
+          <p>
+            실물 교구에서 <strong>모눈이동 앱</strong>이 보이지 않을 경우, 비누 패드와 비누 카를 합체한 뒤
+            펌웨어 업데이트를 진행해야 합니다.
+          </p>
+          <ul class="firmware-steps">
+            <li><strong>1단계:</strong> 비누 전원을 켜고 메인 메뉴에서 모눈이동 앱 아이콘을 선택합니다.</li>
+            <li><strong>2단계:</strong> 앱이 없다면 비누 패드와 비누 카를 결합합니다.</li>
+            <li><strong>3단계:</strong> <code>Vinu Downloader Ver.1.0.7</code>을 통해 최신 펌웨어를 적용합니다.</li>
+          </ul>
+        </div>
+        <div class="firmware-visual">
+          <div class="hardware-diagram">
+            <div class="hw-part hw-pad">
+              <span class="hw-badge">TOP</span>
+              <strong>비누 패드</strong>
+              <small>터치 스크린 &amp; 앱 컨트롤러</small>
+            </div>
+            <div class="hw-arrow">⬇ 합체</div>
+            <div class="hw-part hw-car">
+              <span class="hw-badge hw-badge-dark">BOTTOM</span>
+              <strong>비누 카</strong>
+              <small>모터 &amp; 휠 구동부</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p><strong>AI VINU · PUSH &amp; RUN</strong> 모눈이동 앱 웹 시뮬레이터</p>
+      <p class="footer-sub">Vivid Pop &amp; Geometric Modern Design System 적용</p>
+    </div>
+  </footer>
+
+  <!-- Mission Clear Modal -->
+  <div class="modal-backdrop hidden" id="clearModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-confetti">🎉</div>
+      <span class="pill pill-lime">MISSION CLEAR!</span>
+      <h3 id="modalTitle">미션 성공!</h3>
+      <p id="modalDesc">비누 카가 블록을 목표 위치까지 완벽하게 밀어냈습니다.</p>
+      <div class="modal-stats">
+        <div><span>Click</span><strong id="modalClicks">00</strong></div>
+        <div><span>Total</span><strong id="modalTotal">00</strong></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-pill btn-sky" id="btnModalReplay">다시 하기</button>
+        <button class="btn-pill btn-magenta" id="btnModalNext">다음 미션 ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
